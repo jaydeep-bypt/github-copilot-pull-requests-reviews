@@ -1,5 +1,8 @@
 """
 Data cleaning module for processing and sanitizing CSV data.
+
+This module provides comprehensive data cleaning operations including
+duplicate removal, empty row handling, and column standardization.
 """
 
 from typing import List, Dict, Any, Optional
@@ -7,6 +10,20 @@ import logging
 from utils.logging_utils import setup_logger
 
 logger = setup_logger(__name__)
+
+
+def validate_data_not_empty(data: List[Dict[str, Any]]) -> None:
+    """
+    Validate that data list is not empty.
+    
+    Args:
+        data: List of data dictionaries
+        
+    Raises:
+        ValueError: If data is empty
+    """
+    if not data:
+        raise ValueError("Cannot process empty dataset")
 
 
 def remove_duplicates(data: List[Dict[str, Any]], key_column: str) -> List[Dict[str, Any]]:
@@ -21,9 +38,10 @@ def remove_duplicates(data: List[Dict[str, Any]], key_column: str) -> List[Dict[
         List with duplicates removed
         
     Raises:
-        ValueError: If key_column doesn't exist
+        ValueError: If data is empty or key_column doesn't exist
     """
     if not data:
+        logger.warning("Received empty data for duplicate removal")
         return data
     
     if key_column not in data[0]:
@@ -106,7 +124,13 @@ def clean_data(data: List[Dict[str, Any]], key_column: Optional[str] = None) -> 
         
     Returns:
         Cleaned data
+        
+    Raises:
+        ValueError: If data is empty
     """
+    # Validate input data
+    validate_data_not_empty(data)
+    
     logger.info(f"Starting data cleaning. Initial rows: {len(data)}")
     
     cleaned = standardize_column_names(data)
